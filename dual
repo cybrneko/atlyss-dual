@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(cd "$(dirname "$0")" && pwd)
+verb=$1
+shift
+if [[ ${1:-} == -- ]]; then shift; fi
+steam=${STEAM_COMPAT_CLIENT_INSTALL_PATH:-$HOME/.steam/steam}
+common="$steam/steamapps/common"
+proton="$common/Proton Experimental (ARM64)/proton"
+runtime="$common/SteamLinuxRuntime_4-arm64/_v2-entry-point"
+launch() {
+    "$runtime" --verb="$verb" -- "$proton" "$verb" "$@"
+}
+game=${STEAM_COMPAT_INSTALL_PATH:-"$common/ATLYSS"}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [[ $verb != waitforexitandrun && $verb != run ]] ||
+   [[ ${1,,} != *atlyss.exe || ${SteamAppId:-${STEAM_COMPAT_APP_ID:-}} != 2768430 ]] ||
+   [[ ! -S $XDG_RUNTIME_DIR/gamescope-secondary ]]; then
+    launch "$@"
+    exit $?
+fi
+source "$base/display-session.sh"
+data=ATLYSS_Data
+mkdir -p "$scratch/$data/Managed"
+for item in "$game"/*; do
+    [[ ${item##*/} == "$data" ]] || ln -s "$item" "$scratch/"
+done
+for item in "$game/$data"/*; do
+    [[ ${item##*/} == Managed ]] || ln -s "$item" "$scratch/$data/"
+done
+# Keep Auto-Cloud files in the original game directory. A new install may lack these.
+for dir in Settings profileCollections; do
+    if [[ ! -e "$scratch/$data/$dir" ]]; then
+        mkdir -p "$game/$data/$dir"
+        ln -s "$game/$data/$dir" "$scratch/$data/"
+    fi
+done
+cp -a "$game/$data/Managed/." "$scratch/$data/Managed/"
+cp -r "$base"/{BepInEx,winhttp.dll,doorstop_config.ini} "$scratch/"
+export WINEDLLOVERRIDES="winhttp=n,b${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
+export STEAM_COMPAT_INSTALL_PATH="$scratch"
+shift
+cd "$scratch"
+launch "$scratch/ATLYSS.exe" "$@" 9>&-

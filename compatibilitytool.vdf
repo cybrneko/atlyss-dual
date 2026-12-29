@@ -1,0 +1,13 @@
+"compatibilitytools"
+{
+    "compat_tools"
+    {
+        "atlyss-dual"
+        {
+            "install_path" "."
+            "display_name" "ATLYSS Dual • Thor"
+            "from_oslist" "windows"
+            "to_oslist" "linux"
+        }
+    }
+}

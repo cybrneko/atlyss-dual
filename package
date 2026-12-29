@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+./build "$@"
+./native
+stage=$(mktemp -d out/package.XXXXXXXX)
+trap 'rm -rf -- "$stage"' EXIT
+steam=$stage/ATLYSSDual
+mod=$stage/ATLYSSDual-BepInEx
+for dir in "$steam" "$mod"; do
+    mkdir -p "$dir/BepInEx/plugins"
+    cp out/BepInEx/plugins/ThorMap.dll "$dir/BepInEx/plugins/"
+    cp out/map-display display-session.sh LICENSE THIRD-PARTY.md "$dir/"
+done
+cp compatibilitytool.vdf toolmanifest.vdf dual "$steam/"
+cp out/loader/{winhttp.dll,doorstop_config.ini,.doorstop_version} "$steam/"
+cp -r out/loader/BepInEx/core "$steam/BepInEx/"
+cp -r notices "$steam/"
+cp out/download/doorstop-source.tar.gz "$steam/notices/"
+cp launch "$mod/"
+cp docs/steam.md "$steam/INSTALL.md"
+cp docs/standalone.md "$mod/INSTALL.md"
+for type in Steam BepInEx; do
+    folder=ATLYSSDual
+    if [[ $type == BepInEx ]]; then folder+=-BepInEx; fi
+    tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
+        -czf "out/ATLYSS-Dual-r1-$type.tar.gz" -C "$stage" "$folder"
+done
+(cd out && sha256sum ATLYSS-Dual-r1-{Steam,BepInEx}.tar.gz > SHA256SUMS)

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p out
+aarch64-unknown-linux-gnu-gcc -O2 -Wall -Wextra -I"$SDL_INCLUDE" presenter/display.c \
+    -Wl,--allow-shlib-undefined -L"$SDL_LIB" -l:libSDL2-2.0.so.0 \
+    -Wl,--dynamic-linker=/lib/ld-linux-aarch64.so.1 -o out/map-display
+patchelf --remove-rpath out/map-display

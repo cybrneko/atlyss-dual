@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Use the same verified upstream payload for compilation and packaging.
+set -euo pipefail
+mkdir -p out/download
+get() {
+    local file=out/download/$1
+    if [[ ! -f $file ]]; then
+        curl --fail --location --retry 2 -o "$file.part" "$2"
+        mv "$file.part" "$file"
+    fi
+    echo "$3  $file" | sha256sum -c -
+}
+get BepInEx.zip \
+    https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip \
+    6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755
+get doorstop-source.tar.gz \
+    https://codeload.github.com/NeighTools/UnityDoorstop/tar.gz/refs/tags/v4.6.0 \
+    fc99fe34043935d91cdf35d815364a7a21c5a1592ac866819ac0aab508ad1746
+mkdir -p out/loader
+unzip -oq out/download/BepInEx.zip -d out/loader

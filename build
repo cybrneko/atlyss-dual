@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+game=${1:-$HOME/.steam/steam/steamapps/common/ATLYSS}
+managed="$game/ATLYSS_Data/Managed"
+./scripts/dependencies
+refs=()
+for lib in mscorlib System System.Core netstandard Unity.TextMeshPro UnityEngine Assembly-CSharp UnityEngine.{CoreModule,UI,UIModule,TextRenderingModule,ImageConversionModule}; do
+    refs+=("-r:$managed/$lib.dll")
+done
+mkdir -p out/BepInEx/plugins
+mcs -nostdlib -target:library -out:out/BepInEx/plugins/ThorMap.dll \
+  "${refs[@]}" -r:out/loader/BepInEx/core/BepInEx.dll -r:out/loader/BepInEx/core/0Harmony.dll \
+  -r:"$managed/Mirror.dll" plugin/*.cs

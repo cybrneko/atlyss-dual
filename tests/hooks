@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+game=${1:-$HOME/.steam/steam/steamapps/common/ATLYSS}
+managed="$game/ATLYSS_Data/Managed"
+managed=$(realpath "$managed")
+mkdir -p out/tests
+core=out/loader/BepInEx/core
+mcs -target:exe -out:out/tests/Hooks.exe -r:"$managed/Assembly-CSharp.dll" \
+    -r:"$managed/Mirror.dll" -r:"$managed/UnityEngine.CoreModule.dll" \
+    -r:"$managed/netstandard.dll" -r:"$core/0Harmony.dll" tests/Hooks.cs
+# Do not load the Windows player runtime's mscorlib on the Linux host.
+refs=$(mktemp -d)
+trap 'rm -rf -- "$refs"' EXIT
+for file in "$managed"/{Assembly-CSharp*,Mirror*,Unity*,Steamworks*,kcp2k,TextMeshPro}.dll;do
+    [[ ! -e $file ]] || ln -s "$file" "$refs/"
+done
+MONO_PATH="$refs:$PWD/$core:$PWD/out/BepInEx/plugins" mono out/tests/Hooks.exe

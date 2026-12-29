@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Steam launch-options wrapper for an existing Windows BepInEx installation.
+set -euo pipefail
+base=$(cd "$(dirname "$0")" && pwd)
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+if [[ ! -S $XDG_RUNTIME_DIR/gamescope-secondary ]]; then
+    exec "$@"
+fi
+source "$base/display-session.sh"
+"$@" 9>&-

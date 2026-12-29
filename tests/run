@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for script in dual display-session.sh launch scripts/dependencies build package native fetch-sdl; do
+    bash -n "$script"
+done
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -I"$SDL_INCLUDE" tests/touch.c -o "$tmp/touch-test"
+(cd "$tmp" && ./touch-test)
+python3 tests/verify.py -v
