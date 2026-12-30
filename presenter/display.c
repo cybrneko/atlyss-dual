@@ -56,6 +56,10 @@ int main(int argc, char **argv) {
     SDL_RenderPresent(renderer);
     signal(SIGTERM, stop);
     signal(SIGINT, stop);
+    // Advertise the reusable pixel slot before Unity negotiates the session.
+    FILE *slot = fopen("slot", "wb");
+    if (!slot) goto error;
+    fclose(slot);
     FILE *ready = fopen("ready", "w");
     if (!ready) return 1;
     fclose(ready);
@@ -76,8 +80,9 @@ int main(int argc, char **argv) {
             fprintf(stderr, "Backdrop stone=%d eye=%d\n", !!stone, !!idle);
             refresh = 1;
         }
-        if (!unlink("blank")) {
+        if (!access("blank", F_OK)) {
             unlink("frame");
+            unlink("blank");
             playing = 0;
             refresh = 1;
         }
@@ -93,8 +98,18 @@ int main(int argc, char **argv) {
             }
             continue;
         }
+        // An empty marker commits the slot. The r1 plugin instead sends
+        // pixels in frame itself. Acknowledge either format after the read.
         size_t bytes = fread(pixels, 1, Width * Height * 4, file);
+        int marker = !bytes && feof(file);
         fclose(file);
+        if (marker) {
+            FILE *input = fopen("slot", "rb");
+            if (input) {
+                bytes = fread(pixels, 1, Width * Height * 4, input);
+                fclose(input);
+            }
+        }
         unlink("frame");
         if (bytes != Width * Height * 4) continue;
         playing = 1;

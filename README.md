@@ -62,6 +62,7 @@ The tested environment is the Windows Mono game under ARM64 Proton on Armada OS 
 
 - **Only the top screen works.** Check that `$XDG_RUNTIME_DIR/gamescope-secondary` is a socket. Check the selected compatibility tool, the ARM64 runtime and the helper's executable permission. The launcher passes through to Proton when the secondary socket is missing.
 - **The lower panel stays blank.** Allow the main menu to load first. Look in `~/.cache/atlyss-dual/session.log` for backdrop and output messages. Check Unity's Player.log for messages prefixed with `[Thor]`. For standalone, check BepInEx's LogOutput.log and confirm that the launch wrapper starts before Proton.
+- **The map returned to the upper HUD.** This is the fallback when frame transfer stops. The updated plugin retries automatically while the helper is running. If the helper exited, save and quit in-game before relaunching. In r1 a single failed file move can leave the map on top for that entire session. Update both the helper and plugin to get the new transfer path.
 - **Stock clicks appear reversed.** Check both the ATLYSS Controls tab and the per-game Steam Input layout. The plugin sees the buttons Steam already mapped.
 
 ## Build and contribute

@@ -10,8 +10,7 @@ public sealed class ThorMap : MonoBehaviour
     const int Size = 1024;
     const int FrameHeight = 768;
     readonly byte[] pixels = new byte[Size * FrameHeight * 4];
-    float waitingSince;
-    bool waiting;
+    FrameChannel channel;
     const int Layer = 31;
     RectTransform source;
     CanvasGroup hide;
@@ -19,7 +18,6 @@ public sealed class ThorMap : MonoBehaviour
     Camera view;
     RenderTexture frame, map;
     int width, height;
-    string folder;
     float next;
     bool pending, visible;
     readonly RectTransform[] clock = new RectTransform[3];
@@ -68,7 +66,7 @@ public sealed class ThorMap : MonoBehaviour
         if (!widget || !widget.transform.parent || !widget.transform.parent.parent || String.IsNullOrEmpty(path)) return;
         var mod = widget.transform.parent.parent.gameObject.AddComponent<ThorMap>();
         mod.source = widget.transform.parent as RectTransform;
-        mod.folder = path;
+        mod.channel = new FrameChannel(path);
     }
 
 
@@ -120,12 +118,13 @@ public sealed class ThorMap : MonoBehaviour
         next = Time.unscaledTime + .05f;
         try
         {
-            if (!source || !File.Exists(folder + "/ready")) { enabled = false; return; }
+            if (!source) { enabled = false; return; }
+            if (!channel.Ready) throw new IOException("Lower display unavailable");
             if (!view) Setup();
             if (!source.gameObject.activeInHierarchy || !original.isActiveAndEnabled ||
                 source.parent.GetComponentInParent<CanvasGroup>() is CanvasGroup group && group.alpha <= 0)
             {
-                if (visible) File.WriteAllText(folder + "/blank", "");
+                if (visible) channel.Blank();
                 visible = false;
                 SetUpperMapHidden(false);
                 return;
@@ -148,15 +147,7 @@ public sealed class ThorMap : MonoBehaviour
             mirror.color = original.color;
             mirror.transform.localRotation = original.transform.localRotation;
             mirror.rectTransform.anchoredPosition = original.rectTransform.anchoredPosition;
-            if (File.Exists(folder + "/frame"))
-            {
-                if (waiting && Time.unscaledTime - waitingSince > 2)
-                    throw new IOException("Lower display stopped consuming frames");
-                if (!waiting) waitingSince = Time.unscaledTime;
-                waiting = true;
-                return;
-            }
-            waiting = false;
+            if (!channel.CanSend(Time.unscaledTime)) return;
             if (!visible) Canvas.ForceUpdateCanvases();
             view.Render();
             pending = true;
@@ -174,8 +165,9 @@ public sealed class ThorMap : MonoBehaviour
             if (!source || !original || !original.isActiveAndEnabled || !title || !card) return;
             if (request.hasError) throw new IOException("GPU readback failed");
             request.GetData<byte>().CopyTo(pixels);
-            File.WriteAllBytes(folder + "/part", pixels);
-            File.Move(folder + "/part", folder + "/frame");
+            bool retried = channel.Recovering;
+            channel.Publish(pixels);
+            if (retried) Debug.Log("[Thor] Lower map transfer resumed");
             if (!visible) Debug.Log("[Thor] published " + map.width + "x" + map.height);
             visible = true;
             SetUpperMapHidden(true);
@@ -199,6 +191,21 @@ public sealed class ThorMap : MonoBehaviour
 
     void Fail(Exception ex)
     {
+        pending = false;
+        if (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            if (!channel.Recovering) Debug.LogWarning("[Thor] Retrying map transfer: " + ex);
+            bool fallback = channel.Retry(Time.unscaledTime);
+            next = channel.RetryAt;
+            if (fallback && visible)
+            {
+                Debug.LogWarning("[Thor] Showing upper map until the lower display recovers");
+                SetUpperMapHidden(false);
+                visible = false;
+                ClearLower();
+            }
+            return;
+        }
         Debug.LogError("[Thor] " + ex);
         enabled = false;
     }
@@ -211,11 +218,16 @@ public sealed class ThorMap : MonoBehaviour
         if (view) Destroy(view.gameObject);
         if (frame) Destroy(frame);
         Restore();
-        try
-        {
-            if (folder != null && Directory.Exists(folder)) File.WriteAllText(folder + "/blank", "");
-        }
+        visible = false;
+        ClearLower();
+    }
+
+    void ClearLower()
+    {
+        if (channel == null || !channel.Ready) return;
+        try { channel.Blank(); }
         catch (IOException ex) { Debug.LogWarning(ex.Message); }
+        catch (UnauthorizedAccessException ex) { Debug.LogWarning(ex.Message); }
     }
 }
 
