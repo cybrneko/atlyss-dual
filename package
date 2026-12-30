@@ -23,6 +23,6 @@ for type in Steam BepInEx; do
     folder=ATLYSSDual
     if [[ $type == BepInEx ]]; then folder+=-BepInEx; fi
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
-        -czf "out/ATLYSS-Dual-r1-$type.tar.gz" -C "$stage" "$folder"
+        -czf "out/ATLYSS-Dual-r2-$type.tar.gz" -C "$stage" "$folder"
 done
-(cd out && sha256sum ATLYSS-Dual-r1-{Steam,BepInEx}.tar.gz > SHA256SUMS)
+(cd out && sha256sum ATLYSS-Dual-r2-{Steam,BepInEx}.tar.gz > SHA256SUMS)

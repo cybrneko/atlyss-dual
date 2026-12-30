@@ -2,7 +2,7 @@
 
 An unofficial ATLYSS mod for the **AYN Thor running ARM64 Armada OS**. Keep the game on the upper screen and put the live minimap on the lower one. Drag a finger across the map to fine-tune your aim while playing with a controller.
 
-[**Download r1**](https://github.com/cybrneko/atlyss-dual/releases/tag/r1) · [Steam installation](docs/steam.md) · [Existing BepInEx installation](docs/standalone.md) · [Technical notes](docs/architecture.md)
+[**Download r2**](https://github.com/cybrneko/atlyss-dual/releases/tag/r2) · [Steam installation](docs/steam.md) · [Existing BepInEx installation](docs/standalone.md) · [Technical notes](docs/architecture.md)
 
 | Upper display | Lower display |
 | --- | --- |
@@ -18,21 +18,23 @@ Screenshots are separate captures from the Thor. The mod reads the installed gam
 
 ## Installation
 
-Choose **one** of the two r1 downloads. Both use the lower Gamescope Wayland session and an ARM64 Linux display helper.
+**Upgrading from r1?** Quit ATLYSS first. Replace the Steam tool folder, or update both the standalone helper directory and the plugin in the active profile. The new pair avoids the per-frame rename that could strand the map on the upper HUD. Your control settings carry over.
 
-- **[Steam compatibility tool](https://github.com/cybrneko/atlyss-dual/releases/download/r1/ATLYSS-Dual-r1-Steam.tar.gz)** · Recommended for a stock install. Includes the loader. Install Proton Experimental (ARM64) and Steam Linux Runtime 4 ARM64, then exit Steam and extract the archive below. [Detailed instructions](docs/steam.md)
-- **[Standalone BepInEx plugin and helper](https://github.com/cybrneko/atlyss-dual/releases/download/r1/ATLYSS-Dual-r1-BepInEx.tar.gz)** · For an existing Windows x64 BepInEx 5 setup under ARM64 Proton. Copy the plugin to your active profile and use the supplied launch wrapper. Keep the existing loader. [Standalone setup and launch options](docs/standalone.md)
+Choose **one** of the two r2 downloads. Both use the lower Gamescope Wayland session and an ARM64 Linux display helper.
+
+- **[Steam compatibility tool](https://github.com/cybrneko/atlyss-dual/releases/download/r2/ATLYSS-Dual-r2-Steam.tar.gz)** · Recommended for a stock install. Includes the loader. Install Proton Experimental (ARM64) and Steam Linux Runtime 4 ARM64, then exit Steam and extract the archive below. [Detailed instructions](docs/steam.md)
+- **[Standalone BepInEx plugin and helper](https://github.com/cybrneko/atlyss-dual/releases/download/r2/ATLYSS-Dual-r2-BepInEx.tar.gz)** · For an existing Windows x64 BepInEx 5 setup under ARM64 Proton. Copy the plugin to your active profile and use the supplied launch wrapper. Keep the existing loader. [Standalone setup and launch options](docs/standalone.md)
 
 For the Steam tool, run these commands from the download directory on the Thor.
 
 ```sh
 mkdir -p ~/.steam/steam/compatibilitytools.d
-tar xzf ATLYSS-Dual-r1-Steam.tar.gz -C ~/.steam/steam/compatibilitytools.d
+tar xzf ATLYSS-Dual-r2-Steam.tar.gz -C ~/.steam/steam/compatibilitytools.d
 ```
 
 Restart Steam. Go to **ATLYSS → Properties → Compatibility**, force **ATLYSS Dual • Thor**, and launch ATLYSS with empty Launch Options. Leave other games on their normal compatibility tools. Quit through the game's menu.
 
-To check a download, place [SHA256SUMS](https://github.com/cybrneko/atlyss-dual/releases/download/r1/SHA256SUMS) beside the downloaded archive and run `sha256sum --ignore-missing -c SHA256SUMS` there.
+To check a download, place [SHA256SUMS](https://github.com/cybrneko/atlyss-dual/releases/download/r2/SHA256SUMS) beside the downloaded archive and run `sha256sum --ignore-missing -c SHA256SUMS` there.
 
 ## Playing
 

@@ -31,7 +31,7 @@ class Packages(unittest.TestCase):
         self.steam = root / "ATLYSSDual"
         self.mod = root / "ATLYSSDual-BepInEx"
         for variant in ("Steam", "BepInEx"):
-            with tarfile.open(OUT / f"ATLYSS-Dual-r1-{variant}.tar.gz") as tar:
+            with tarfile.open(OUT / f"ATLYSS-Dual-r2-{variant}.tar.gz") as tar:
                 for item in tar:
                     path = Path(item.name)
                     self.assertFalse(path.is_absolute() or ".." in path.parts)

@@ -231,7 +231,7 @@ public sealed class ThorMap : MonoBehaviour
     }
 }
 
-[BepInEx.BepInPlugin("atlyss.dual.map", "Thor Map", "0.1.0")]
+[BepInEx.BepInPlugin("atlyss.dual.map", "Thor Map", "0.1.1")]
 public sealed class MapPlugin : BepInEx.BaseUnityPlugin
 {
     InGameUI current;

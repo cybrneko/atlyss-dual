@@ -11,7 +11,7 @@ dependencies. No copies of those runtimes are included.
 The Steam edition includes the Windows x64 loader from
 [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
 The standalone edition uses the loader provided by the player. See the
-[license texts](https://github.com/cybrneko/atlyss-dual/tree/r1/notices)
+[license texts](https://github.com/cybrneko/atlyss-dual/tree/r2/notices)
 and the Steam archive's notices directory.
 
 | Component | Version | License file |

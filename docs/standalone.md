@@ -1,13 +1,15 @@
-# ATLYSS Dual Screen r1 · existing BepInEx installation
+# ATLYSS Dual Screen r2 · existing BepInEx installation
 
 Use this edition if your Windows x64 Mono copy of ATLYSS already starts through BepInEx 5 and HarmonyX under ARM64 Proton on Armada OS. The tested loader version is 5.4.23.6. You need the lower Gamescope Wayland socket, a native ARM64 SDL2 runtime and the standard host shell tools including flock. The native display helper is specific to this environment. There is no generic Windows or desktop mode.
+
+**Updating from r1:** Quit the game. Replace the extracted helper directory and update ThorMap.dll in your active profile. Keep the existing loader and Launch Options if the wrapper path is unchanged. Update both components to avoid the r1 file rename.
 
 1. Close ATLYSS and let Steam finish syncing. Back up ATLYSS_Data/profileCollections, ATLYSS_Data/Settings and your existing mod configuration. Record your current Steam Launch Options.
 2. Extract the entire ATLYSSDual-BepInEx directory to a permanent location, for example:
 
    ```sh
    mkdir -p "$HOME/.local/share"
-   tar xzf ATLYSS-Dual-r1-BepInEx.tar.gz -C "$HOME/.local/share"
+   tar xzf ATLYSS-Dual-r2-BepInEx.tar.gz -C "$HOME/.local/share"
    cd "$HOME/.local/share/ATLYSSDual-BepInEx"
    realpath launch
    ```
